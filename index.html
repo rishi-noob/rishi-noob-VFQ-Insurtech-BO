@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VFQ Back Office</title>
+  
+  <!-- Google Fonts: Inter & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons Library -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js for Telemetry Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Main Modular Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Application Core Script -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Collapsible Sidebar -->
+    <aside id="app-sidebar">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 9v6M9 12h6" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span>VFQ Back Office</span>
+      </div>
+      
+      <div class="sidebar-nav">
+        <div class="sidebar-group-title">Home</div>
+        <a class="nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span class="nav-item-text">Console Dashboard</span>
+        </a>
+        
+        <div class="sidebar-group-title">Products & Catalogues</div>
+        <div class="nav-folder">
+          <a class="nav-item folder-trigger" data-submenu="menu-products">
+            <i data-lucide="package-open"></i>
+            <span class="nav-item-text">Products & Pricing</span>
+            <i data-lucide="chevron-right" class="nav-item-arrow"></i>
+          </a>
+          <div class="sub-menu" id="menu-products">
+            <a class="sub-nav-item" data-view="products-catalogue">Product Catalogue</a>
+            <a class="sub-nav-item" data-view="add-on-config">Commercial Add-ons</a>
+            <a class="sub-nav-item" data-view="package-builder">Package Builder Config</a>
+          </div>
+        </div>
+        
+        <div class="sidebar-group-title">Partners</div>
+        <div class="nav-folder">
+          <a class="nav-item folder-trigger" data-submenu="menu-insurers">
+            <i data-lucide="shield-alert"></i>
+            <span class="nav-item-text">Insurers Gateway</span>
+            <i data-lucide="chevron-right" class="nav-item-arrow"></i>
+          </a>
+          <div class="sub-menu" id="menu-insurers">
+            <a class="sub-nav-item" data-view="insurer-list">Insurer Ledger</a>
+            <a class="sub-nav-item" data-view="insurer-onboarding">Onboard Carrier</a>
+          </div>
+        </div>
+        
+        <div class="sidebar-group-title">Internal Security</div>
+        <div class="nav-folder">
+          <a class="nav-item folder-trigger" data-submenu="menu-users">
+            <i data-lucide="users-round"></i>
+            <span class="nav-item-text">User Administration</span>
+            <i data-lucide="chevron-right" class="nav-item-arrow"></i>
+          </a>
+          <div class="sub-menu" id="menu-users">
+            <a class="sub-nav-item" data-view="user-list">Staff Directory</a>
+            <a class="sub-nav-item" data-view="role-config">RBAC Access Matrix</a>
+          </div>
+        </div>
+        <a class="nav-item" data-view="audit-logs">
+          <i data-lucide="history"></i>
+          <span class="nav-item-text">Compliance Audit Logs</span>
+        </a>
+        
+        <div class="sidebar-group-title">Settlements & Finance</div>
+        <div class="nav-folder">
+          <a class="nav-item folder-trigger" data-submenu="menu-finance">
+            <i data-lucide="wallet-cards"></i>
+            <span class="nav-item-text">Reconciliations</span>
+            <i data-lucide="chevron-right" class="nav-item-arrow"></i>
+          </a>
+          <div class="sub-menu" id="menu-finance">
+            <a class="sub-nav-item" data-view="recon-dashboard">Reconciliation Ledger</a>
+            <a class="sub-nav-item" data-view="settlements">Insurer Wire Payouts</a>
+          </div>
+        </div>
+        
+        <div class="sidebar-group-title">Underwriting & Fraud</div>
+        <div class="nav-folder">
+          <a class="nav-item folder-trigger" data-submenu="menu-fraud">
+            <i data-lucide="shield-check"></i>
+            <span class="nav-item-text">Fraud Prevention</span>
+            <i data-lucide="chevron-right" class="nav-item-arrow"></i>
+          </a>
+          <div class="sub-menu" id="menu-fraud">
+            <a class="sub-nav-item" data-view="fraud-queue">Risk Review Queue</a>
+            <a class="sub-nav-item" data-view="fraud-rules">Threat Engine Rules</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="sidebar-footer">
+        <button class="sidebar-toggle-btn" id="sidebar-toggle" title="Collapse Sidebar">
+          <i data-lucide="chevron-left"></i>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Main Workspace -->
+    <main>
+      
+      <!-- Header Topbar -->
+      <header>
+        <div class="topbar-left">
+          <div class="breadcrumb" id="top-breadcrumbs">
+            <span class="breadcrumb-item" data-view="dashboard">Home</span>
+            <span class="breadcrumb-separator">></span>
+            <span class="breadcrumb-item active">Console Dashboard</span>
+          </div>
+        </div>
+        
+        <div class="topbar-right">
+          
+          <!-- Role Swapper Dropdown -->
+          <div class="role-selector-container">
+            <span class="role-selector-label">Platform Persona:</span>
+            <select class="role-dropdown" id="role-select">
+              <option value="Super Admin">Super Admin</option>
+              <option value="Product Admin">Product Admin</option>
+              <option value="Finance Admin">Finance Admin</option>
+              <option value="Compliance Admin">Compliance Admin</option>
+              <option value="Claims Admin">Claims Admin</option>
+              <option value="Ops Agent">Ops Agent</option>
+            </select>
+          </div>
+          
+          <!-- User Profile Details -->
+          <div class="user-profile">
+            <div class="user-avatar" id="user-avatar-initials">SA</div>
+            <div class="user-info">
+              <span class="user-name" id="user-display-name">Platform Admin</span>
+              <span class="user-role-badge" id="user-display-role">Super Admin</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Scrollable Work Container -->
+      <div class="view-container">
+        
+        <!-- ==================== VIEW: DASHBOARD ==================== -->
+        <div id="view-dashboard" class="view-wrapper active">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Vodafone Qatar Platform Health</h2>
+              <p>Real-time gateway status, telemetry, and manual reconciliation operations</p>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-secondary" onclick="exportDashboardTelemetry()"><i data-lucide="download"></i> Export Analytics</button>
+            </div>
+          </div>
+          
+          <!-- Top Row Metrics -->
+          <div class="metrics-row" id="dashboard-kpi-row">
+            <!-- Populated via Javascript -->
+          </div>
+          
+          <!-- Insurer status pings -->
+          <div style="margin-bottom:16px;">
+            <h3 style="font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; color:var(--text-secondary);">Direct Insurer Connections</h3>
+            <div class="health-status-row" id="dashboard-health-grid">
+              <!-- Populated via Javascript -->
+            </div>
+          </div>
+          
+          <!-- Telemetry Trend and Log Feed Grid -->
+          <div style="display:grid; grid-template-columns: 3fr 2fr; gap:16px; align-items: stretch; margin-bottom:16px;">
+            <div class="metric-card" style="display:flex; flex-direction:column;">
+              <h4 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin-bottom:8px;">Transaction & Latency Telemetry (7D Trend)</h4>
+              <div style="position:relative; flex:1; min-height:200px;">
+                <canvas id="dashboard-chart"></canvas>
+              </div>
+            </div>
+            
+            <div class="metric-card" style="display:flex; flex-direction:column;">
+              <h4 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin-bottom:6px;">Compliance Logs Engine</h4>
+              <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:8px;">Live immutable transaction feed across active routing systems</p>
+              <div class="terminal-block" id="dashboard-terminal-logs" style="flex:1;">
+                <!-- Populated via Javascript -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- Dashboard Quick Actions -->
+          <div class="metric-card">
+            <h4 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin-bottom:12px;">Quick Admin Shortcuts</h4>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="appNavigateTo('insurer-onboarding')"><i data-lucide="plus-circle"></i> Onboard Insurer</button>
+              <button class="btn btn-secondary" onclick="appNavigateTo('user-list')"><i data-lucide="user-plus"></i> Invite Staff Member</button>
+              <button class="btn btn-secondary" onclick="appNavigateTo('recon-dashboard')"><i data-lucide="file-check"></i> Audit Settlements</button>
+              <button class="btn btn-secondary" onclick="triggerTelemetryPing()"><i data-lucide="activity"></i> Manual Heartbeat Ping</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: PRODUCT CATALOGUE ==================== -->
+        <div id="view-products-catalogue" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Product Catalogue & Pricing</h2>
+              <p>Configure dynamic pricing rules, limits, and carrier assignment weights</p>
+            </div>
+            <button class="btn btn-primary" onclick="openProductDrawer(null)" id="btn-create-product">
+              <i data-lucide="plus"></i> Define Product
+            </button>
+          </div>
+          
+          <div class="split-workspace" id="products-split-workspace">
+            <div class="split-list-panel">
+              <div class="toolbar">
+                <div class="search-box">
+                  <i data-lucide="search"></i>
+                  <input type="text" class="search-input" id="search-product" placeholder="Filter products by name or type..." oninput="renderProductCatalogue()">
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product Name</th>
+                      <th>Product Type</th>
+                      <th>Underwriting Limits</th>
+                      <th>Partner Carrier Code</th>
+                      <th>Pricing Policy</th>
+                      <th>Gateway Status</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="products-table-body">
+                    <!-- Javascript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Product Detailed Drill View Workspace -->
+            <div class="split-detail-panel" id="product-detail-panel">
+              <!-- Populated dynamically via JS for production-ready drill-down detail view -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: ADD-ON CONFIGURATION ==================== -->
+        <div id="view-add-on-config" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Commercial Add-on Management</h2>
+              <p>Manage secondary coverages, roadside assistance parameters, and additional rider fees</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddonDrawer()" id="btn-create-addon"><i data-lucide="plus"></i> Create Rider Add-on</button>
+          </div>
+          
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Add-on Name</th>
+                  <th>Coverage Type</th>
+                  <th>Assigned Products</th>
+                  <th>Pricing Multiplier</th>
+                  <th>Lifecycle State</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="addons-table-body">
+                <!-- Javascript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: PACKAGE BUILDER ==================== -->
+        <div id="view-package-builder" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Bundle Configuration Engine</h2>
+              <p>Manage cross-product discount thresholds, combined exclusions, and consumer pricing rules</p>
+            </div>
+          </div>
+          
+          <div style="display:grid; grid-template-columns: 2fr 1.3fr; gap:16px; align-items: start;">
+            <!-- Left Side Configuration -->
+            <div class="metric-card">
+              <h3 style="font-size:0.875rem; font-weight:700; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:6px;">Multi-Risk Bundle Discount Rules</h3>
+              
+              <div class="switch-group">
+                <div class="switch-group-label">
+                  <span>Enable Motor + Travel Bundle Offer</span>
+                  <span>Applies a 10% credit discount when both packages are selected together</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="rule-bundle-motor-travel" checked onchange="refreshClientSimulator()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              
+              <div class="switch-group">
+                <div class="switch-group-label">
+                  <span>Enforce Combined Age Exclusions</span>
+                  <span>Refuse travel issuance if driver vehicle age is in critical threat score limit (&gt; 12 years)</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="rule-bundle-age-limit" checked onchange="refreshClientSimulator()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              
+              <div class="form-group" style="margin-top:12px;">
+                <label>Corporate Bundle Multiplier Override (%)</label>
+                <input type="number" id="bundle-multiplier" class="select-input" value="90" style="width:100%;" oninput="refreshClientSimulator()">
+                <span style="font-size:0.65rem; color:var(--text-muted); margin-top:2px;">Net billing multiplier for multi-risk corporate clients. Default is 90% (10% rebate).</span>
+              </div>
+              
+              <button class="btn btn-primary" style="margin-top:12px; width:100%;" onclick="saveBundleRules()" id="btn-save-bundles">Deploy Bundle Policy</button>
+            </div>
+            
+            <!-- Right Side Live Mobile Simulator Preview -->
+            <div class="simulator-panel">
+              <h4 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin-bottom:8px;">Consumer Portal Simulation</h4>
+              <div class="mobile-frame">
+                <div class="mobile-notch"></div>
+                <div class="mobile-screen">
+                  <div class="mobile-header">
+                    <span style="font-size:0.6rem; font-weight:800; color:var(--bg-sidebar);">Vodafone Q. Portal</span>
+                    <span class="badge badge-success" style="font-size:0.55rem; padding: 1px 4px;">Quote Live</span>
+                  </div>
+                  
+                  <div class="mobile-body" id="simulator-content">
+                    <!-- Populated via Javascript -->
+                  </div>
+                  
+                  <div class="mobile-footer">
+                    <div style="display:flex; justify-content:space-between; font-size:0.65rem; font-weight:700; margin-bottom:6px;">
+                      <span>Total Premium:</span>
+                      <span id="simulator-price" style="color:var(--accent)">QAR 0</span>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%; padding: 4px; font-size:0.65rem;" onclick="triggerSimulatedPurchase()">Confirm simulated checkout</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: INSURER LIST ==================== -->
+        <div id="view-insurer-list" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Insurer Partner Ledger</h2>
+              <p>Configure API integrations, credentials, retry policies, and view real-time SLA telemetry</p>
+            </div>
+          </div>
+          
+          <div class="split-workspace" id="insurers-split-workspace">
+            <div class="split-list-panel">
+              <div class="toolbar">
+                <div class="search-box">
+                  <i data-lucide="search"></i>
+                  <input type="text" class="search-input" id="search-insurer" placeholder="Filter carriers by name or status..." oninput="renderInsurerLedger()">
+                </div>
+                <div class="toolbar-group">
+                  <select class="select-input" id="filter-insurer-status" onchange="renderInsurerLedger()">
+                    <option value="All">All Lifecycle States</option>
+                    <option value="Active">Active Routing</option>
+                    <option value="Suspended">Suspended</option>
+                    <option value="Pending Onboarding">Pending Onboarding</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Carrier Code / Name</th>
+                      <th>QCB License</th>
+                      <th>Integration Type</th>
+                      <th>Health Status</th>
+                      <th>P50 Latency</th>
+                      <th>Success Rate</th>
+                      <th>State</th>
+                    </tr>
+                  </thead>
+                  <tbody id="insurers-table-body">
+                    <!-- Javascript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Drill View Detailed Workspace Panel -->
+            <div class="split-detail-panel" id="insurer-detail-panel">
+              <!-- Dynamically hydrated via JS drill-down view -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: INSURER ONBOARDING ==================== -->
+        <div id="view-insurer-onboarding" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Onboard New Insurance Carrier</h2>
+              <p>Register legal profile credentials, authorize API gateways, and define settlement properties</p>
+            </div>
+          </div>
+          
+          <div class="metric-card" style="max-width: 800px; margin: 0 auto;">
+            <form id="insurer-onboard-form" onsubmit="submitOnboardForm(event)">
+              <h3 style="font-size:0.85rem; font-weight:700; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:4px; color:var(--text-secondary);">1. Corporate Identity Profile</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Legal Authority Name *</label>
+                  <input type="text" id="onboard-name" required placeholder="e.g. Al Koot Insurance">
+                </div>
+                <div class="form-group">
+                  <label>QCB Regulatory License *</label>
+                  <input type="text" id="onboard-licence" required placeholder="QCB-LIC-2026-XXXX">
+                </div>
+                <div class="form-group">
+                  <label>Integration Interface Channel</label>
+                  <select id="onboard-integration" onchange="toggleOnboardApiSection(this.value)">
+                    <option value="API">REST API Gateway</option>
+                    <option value="SFTP">SFTP Secure File Transfer</option>
+                    <option value="Manual">Manual Settlement Ledger</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Service SLA Latency Cap (ms)</label>
+                  <input type="number" id="onboard-sla" value="1500">
+                </div>
+              </div>
+              
+              <div id="onboard-api-section" style="margin-top:16px;">
+                <h3 style="font-size:0.85rem; font-weight:700; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:4px; color:var(--text-secondary);">2. REST API Endpoint Settings</h3>
+                <div class="form-grid">
+                  <div class="form-group full-width">
+                    <label>Base Gateway Endpoints URL *</label>
+                    <input type="text" id="onboard-url" value="https://api.gateway.insurtech.qa/v1/carrier">
+                  </div>
+                  <div class="form-group">
+                    <label>Auth Credentials Mode</label>
+                    <select id="onboard-auth">
+                      <option value="OAuth 2.0">OAuth 2.0 (Bearer token exchange)</option>
+                      <option value="API Key">Secure API Key Header</option>
+                      <option value="mTLS">Mutual TLS Certification</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Connection Timeout (ms)</label>
+                    <input type="number" id="onboard-timeout" value="2000">
+                  </div>
+                  <div class="form-group">
+                    <label>Retry Attempts (Linear Backoff)</label>
+                    <select id="onboard-retries">
+                      <option value="0">None</option>
+                      <option value="3">3 Retry Cycles</option>
+                      <option value="5">5 Retry Cycles</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Circuit Breaker Fallback Policy</label>
+                    <select id="onboard-fallback">
+                      <option value="Reject">Fail-Closed (Reject Quote)</option>
+                      <option value="Cache">Fail-Open (Serve Cached Price)</option>
+                      <option value="Manual">Escalate to Manual Queue</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              
+              <h3 style="font-size:0.85rem; font-weight:700; margin-top:16px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:4px; color:var(--text-secondary);">3. Commercial commission Structures</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Motor Commission Rate (%)</label>
+                  <input type="number" id="onboard-comm-motor" step="0.1" value="12.5">
+                </div>
+                <div class="form-group">
+                  <label>Health Commission Rate (%)</label>
+                  <input type="number" id="onboard-comm-health" step="0.1" value="15.0">
+                </div>
+                <div class="form-group full-width">
+                  <label>Settlement Remittance Frequency</label>
+                  <select id="onboard-settle-freq">
+                    <option value="Daily">Daily Automated Clearing</option>
+                    <option value="Weekly">Weekly Cycle</option>
+                    <option value="Monthly">Monthly Settlements</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                <button type="button" class="btn btn-secondary" onclick="appNavigateTo('insurer-list')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-onboard">Register Carrier Credentials</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: USER LIST ==================== -->
+        <div id="view-user-list" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Staff Directory & Credentials</h2>
+              <p>Configure internal platform user profiles, lifecycle states, and issue credential challenges</p>
+            </div>
+            <button class="btn btn-primary" onclick="openUserDrawer(null)" id="btn-create-user">
+              <i data-lucide="user-plus"></i> Invite User
+            </button>
+          </div>
+          
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" class="search-input" id="search-user" placeholder="Search users by name or email..." oninput="renderUserList()">
+              </div>
+              <select class="select-input" id="filter-user-role" onchange="renderUserList()">
+                <option value="All">All Platform Roles</option>
+                <option value="Super Admin">Super Admin</option>
+                <option value="Product Admin">Product Admin</option>
+                <option value="Finance Admin">Finance Admin</option>
+                <option value="Compliance Admin">Compliance Admin</option>
+                <option value="Claims Admin">Claims Admin</option>
+                <option value="Ops Agent">Ops Agent</option>
+              </select>
+              <select class="select-input" id="filter-user-status" onchange="renderUserList()">
+                <option value="All">All Lifecycle Statuses</option>
+                <option value="Active">Active Accounts</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <button class="btn btn-danger" id="btn-bulk-deactivate" onclick="bulkDeactivateUsers()" disabled>
+              <i data-lucide="user-minus"></i> Bulk Deactivate Selected
+            </button>
+          </div>
+          
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 40px; text-align: center;">
+                    <input type="checkbox" id="checkbox-select-all" onchange="toggleSelectAllUsers(this.checked)">
+                  </th>
+                  <th>Full Legal Name</th>
+                  <th>Corporate Email</th>
+                  <th>System Role</th>
+                  <th>Lifecycle State</th>
+                  <th>Last Console Session</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <!-- Javascript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: ROLE MATRIX CONFIG ==================== -->
+        <div id="view-role-config" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>RBAC Access Authorization Matrix</h2>
+              <p>Configure module-level (Read / Write / Deny) permissions and deploy roles</p>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <!-- Tabs selection for configuring roles -->
+            <div class="tab-row" id="role-matrix-tabs">
+              <!-- Dynamically hydrated via JS -->
+            </div>
+            
+            <p id="role-matrix-desc" style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:12px;">
+              Configuring access rules for role: <strong>Super Admin</strong>
+            </p>
+            
+            <div class="table-wrapper" style="margin-bottom:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Module Workspace Screen</th>
+                    <th>No Access (Deny)</th>
+                    <th>Read-Only</th>
+                    <th>Read & Write (Full Access)</th>
+                  </tr>
+                </thead>
+                <tbody id="role-matrix-tbody">
+                  <!-- Javascript -->
+                </tbody>
+              </table>
+            </div>
+            
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-primary" onclick="saveRoleMatrixPermissions()" id="btn-save-matrix">Save Matrix Configuration</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: AUDIT LOGS ==================== -->
+        <div id="view-audit-logs" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Immutable Regulatory Audit Log</h2>
+              <p>Compliance logging with timestamp, client IP footprints, and state delta logs</p>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-secondary" onclick="exportAuditLogs('CSV')"><i data-lucide="download"></i> Export CSV</button>
+              <button class="btn btn-secondary" onclick="exportAuditLogs('PDF')"><i data-lucide="file-text"></i> Export PDF</button>
+            </div>
+          </div>
+          
+          <!-- Filters Toolbar -->
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select class="select-input" id="filter-audit-time" onchange="renderAuditLogs()">
+                <option value="All">All Historical Logs</option>
+                <option value="Today">Today's Transactions</option>
+              </select>
+              <select class="select-input" id="filter-audit-user" onchange="renderAuditLogs()">
+                <option value="All">All Operational Actors</option>
+              </select>
+              <select class="select-input" id="filter-audit-action" onchange="renderAuditLogs()">
+                <option value="All">All Operations Types</option>
+                <option value="Create">Create (Record Insert)</option>
+                <option value="Update">Update (Record Mutate)</option>
+                <option value="Suspend">Suspend / Deactivate</option>
+                <option value="Override">Override Security Challenge</option>
+                <option value="Sync">Sync API Heartbeat</option>
+              </select>
+              <select class="select-input" id="filter-audit-module" onchange="renderAuditLogs()">
+                <option value="All">All Control Domains</option>
+                <option value="Security">Security Access Context</option>
+                <option value="Products">Product Config Catalog</option>
+                <option value="Insurers">Carrier Partner Integrations</option>
+                <option value="Users">Staff Admin Profiles</option>
+                <option value="Reconciliation">Finance Ledgers</option>
+                <option value="Fraud Queue">Risk Underwriting Engines</option>
+              </select>
+            </div>
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" class="search-input" id="search-audit-entity" placeholder="Search target Entity ID..." oninput="renderAuditLogs()">
+            </div>
+          </div>
+          
+          <!-- Audit Table -->
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Log Timestamp</th>
+                  <th>Operational Actor</th>
+                  <th>Action Type</th>
+                  <th>Target Domain</th>
+                  <th>Entity Reference</th>
+                  <th>Client Network Footprint</th>
+                  <th>Transaction Log details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-logs-table-body">
+                <!-- Javascript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: RECONCILIATION LEDGER ==================== -->
+        <div id="view-recon-dashboard" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Finance Reconciliation Ledger</h2>
+              <p>Reconcile expected premium balances against transactional collection invoices</p>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-secondary" onclick="exportReconLedger()"><i data-lucide="download"></i> Download Ledger Summary</button>
+            </div>
+          </div>
+          
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select class="select-input" id="filter-recon-insurer" onchange="renderReconciliationTable()">
+                <option value="All">All Carrier Accounts</option>
+              </select>
+              <select class="select-input" id="filter-recon-status" onchange="renderReconciliationTable()">
+                <option value="All">All Payment States</option>
+                <option value="Settled">Matched & Settled</option>
+                <option value="Pending">Unmatched (Awaiting Wire)</option>
+                <option value="Discrepancy">Discrepancy Alarm (Audit Flag)</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Policy Invoice ID</th>
+                  <th>Carrier</th>
+                  <th>Product</th>
+                  <th>Contract Premium</th>
+                  <th>Collected Cash</th>
+                  <th>Collection Date</th>
+                  <th>Paytm Brokerage Fee</th>
+                  <th>State</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recon-table-body">
+                <!-- Javascript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: SETTLEMENTS LEDGER ==================== -->
+        <div id="view-settlements" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Insurer Wire Settlements</h2>
+              <p>Clear batch net wire payouts, audit commissions due, and upload receipts</p>
+            </div>
+          </div>
+          
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Insurance Carrier</th>
+                  <th>Remittance Cycle</th>
+                  <th>Gross Collected Premium</th>
+                  <th>Paytm Comm Brokerage Fee</th>
+                  <th>Net Remittance Wire Amount</th>
+                  <th>State</th>
+                  <th style="text-align:right;">Operational Payout Actions</th>
+                </tr>
+              </thead>
+              <tbody id="settlements-table-body">
+                <!-- Javascript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: FRAUD QUEUE ==================== -->
+        <div id="view-fraud-queue" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Risk & Fraud Prevention Queue</h2>
+              <p>Underwriting threat evaluation and manual intervention check queue</p>
+            </div>
+          </div>
+          
+          <div class="split-workspace" id="fraud-split-workspace">
+            <div class="split-list-panel">
+              <div class="toolbar">
+                <div class="toolbar-group">
+                  <select class="select-input" id="filter-fraud-status" onchange="renderFraudQueue()">
+                    <option value="All">All Threat Cases</option>
+                    <option value="Pending Review">Pending Manual Review</option>
+                    <option value="Under Review">Under Investigations</option>
+                    <option value="Escalated">Escalated Legal Compliance</option>
+                    <option value="Cleared">Approved / Cleared</option>
+                  </select>
+                  <select class="select-input" id="filter-fraud-score" onchange="renderFraudQueue()">
+                    <option value="All">All Threat Levels</option>
+                    <option value="Critical">Critical Threats (Score &gt;= 85)</option>
+                    <option value="Warning">Suspicious Threats (Score 50-84)</option>
+                    <option value="Low">Low Risk (Score &lt; 50)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Quote Case ID</th>
+                      <th>Subject Proposer Name</th>
+                      <th>Risk Threat Score</th>
+                      <th>Underwriting Flag Reason</th>
+                      <th>Trigger Timestamp</th>
+                      <th>Lifecycle state</th>
+                      <th>Assigned Analyst</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fraud-table-body">
+                    <!-- Javascript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Fraud Case Drill View Workspace -->
+            <div class="split-detail-panel" id="fraud-detail-panel">
+              <!-- Dynamically hydrated via JS drill-down view -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: FRAUD RULES ==================== -->
+        <div id="view-fraud-rules" class="view-wrapper">
+          <div class="page-header">
+            <div class="page-title-group">
+              <h2>Underwriting Threat Gate Rules</h2>
+              <p>Define automated thresholds, fraud verification parameters, and AML check boundaries</p>
+            </div>
+          </div>
+          
+          <div style="display:grid; grid-template-columns: 2fr 1fr; gap:16px;">
+            <div class="metric-card">
+              <h3 style="font-size:0.875rem; font-weight:700; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:6px;">Automated Risk Flag Triggers</h3>
+              
+              <div id="fraud-rules-container">
+                <!-- Hydrated via Javascript -->
+              </div>
+              
+              <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="saveThreatRules()" id="btn-save-threat-rules">Deploy Threat Gate Policies</button>
+            </div>
+            
+            <!-- Statistics Card -->
+            <div class="metric-card">
+              <h3 style="font-size:0.875rem; font-weight:700; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:6px;">Risk Analytics Telemetry</h3>
+              <div class="form-group">
+                <label>False Positive Rate Threshold</label>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--text-primary); margin:2px 0;">3.82%</div>
+                <span style="font-size:0.65rem; color:var(--text-muted);">Historical target range is &lt;4.0%. Managed via automated ML scoring calibration.</span>
+              </div>
+              <div class="form-group" style="margin-top:12px;">
+                <label>Whitelist Address Registry</label>
+                <textarea rows="4" class="select-input" style="font-family:monospace; font-size:0.7rem; width:100%;" disabled>
+qatar-gov-pension.gov.qa
+mil.police.qa
+qatarairways.com.qa
+moph.gov.qa
+                </textarea>
+                <span style="font-size:0.65rem; color:var(--text-muted);">Internal domain routes bypassed by AML blacklist filters.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- ==================== VIEW: ACCESS DENIED (RBAC GATEWAY) ==================== -->
+        <div id="view-access-denied" class="view-wrapper">
+          <div class="access-denied-wrapper">
+            <div class="access-denied-icon">
+              <i data-lucide="lock"></i>
+            </div>
+            <h3 class="access-denied-title">Administrative Privilege Restricted</h3>
+            <p class="access-denied-desc">
+              Your active VFQ Console Persona does not possess matching authorization credentials to view this control domain. Clear verification challenges with a Platform Admin to modify settings.
+            </p>
+          </div>
+        </div>
+        
+      </div>
+    </main>
+    
+    <!-- Drawer Overlay -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeAppDrawer()"></div>
+    
+    <!-- Right Slid-over Drawer Container -->
+    <div class="drawer" id="rightDrawer">
+      <div class="drawer-header">
+        <h3 class="drawer-title" id="drawerTitle">Form Drawer</h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeAppDrawer()" style="border:none;"><i data-lucide="x"></i></button>
+      </div>
+      <div class="drawer-body" id="drawerContent">
+        <!-- Hydrated dynamically -->
+      </div>
+      <div class="drawer-footer">
+        <button class="btn btn-secondary" onclick="closeAppDrawer()">Cancel</button>
+        <button class="btn btn-primary" id="drawerSubmitBtn">Save Parameters</button>
+      </div>
+    </div>
+    
+    <!-- Toast Notification Anchor -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+  </div>
+</body>
+</html>
